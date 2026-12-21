@@ -5,6 +5,9 @@ node_modules/
 *.7z
 *.log
 backend/*.html
+/desktop/dist/
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/schemas/
 .vscode/
 .idea/
 
