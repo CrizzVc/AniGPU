@@ -7,8 +7,21 @@ export interface Source {
   name: string;
 }
 
+export interface LatestItem {
+  title: string;
+  url: string;
+  episode?: string;
+  image?: string;
+  cover?: string;
+  animeUrl?: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isOptionalString(value: unknown): boolean {
+  return value === undefined || typeof value === "string";
 }
 
 function isSource(value: unknown): value is Source {
@@ -19,10 +32,22 @@ function isSource(value: unknown): value is Source {
   );
 }
 
-export async function getSources(): Promise<Source[]> {
+function isLatestItem(value: unknown): value is LatestItem {
+  return (
+    isRecord(value) &&
+    typeof value.title === "string" &&
+    typeof value.url === "string" &&
+    isOptionalString(value.episode) &&
+    isOptionalString(value.image) &&
+    isOptionalString(value.cover) &&
+    isOptionalString(value.animeUrl)
+  );
+}
+
+async function getJson(path: string): Promise<Record<string, unknown>> {
   let response: Response;
   try {
-    response = await fetch(`${apiBaseUrl}/api/sources`);
+    response = await fetch(`${apiBaseUrl}${path}`);
   } catch {
     throw new Error(
       `No se pudo conectar con ${apiBaseUrl}. Comprueba que anigpu-server esté ejecutándose.`,
@@ -48,13 +73,18 @@ export async function getSources(): Promise<Source[]> {
     );
   }
 
+  return body;
+}
+
+export async function getSources(): Promise<Source[]> {
+  const body = await getJson("/api/sources");
   const data = body.data;
-  if (!isRecord(data) || !Array.isArray(data.data)) {
+  if (!Array.isArray(data)) {
     throw new Error("Respuesta inválida: el servidor no devolvió fuentes.");
   }
 
   const sources: Source[] = [];
-  for (const source of data.data) {
+  for (const source of data) {
     if (!isSource(source)) {
       throw new Error("Respuesta inválida: el servidor devolvió una fuente incorrecta.");
     }
@@ -62,4 +92,29 @@ export async function getSources(): Promise<Source[]> {
   }
 
   return sources;
+}
+
+export async function getLatest(source: string): Promise<LatestItem[]> {
+  const params = new URLSearchParams({ source });
+  const body = await getJson(`/api/latest?${params.toString()}`);
+  const data = body.data;
+  if (!Array.isArray(data)) {
+    throw new Error("Respuesta inválida: el servidor no devolvió episodios.");
+  }
+
+  const items: LatestItem[] = [];
+  for (const item of data) {
+    if (!isLatestItem(item)) {
+      throw new Error("Respuesta inválida: el servidor devolvió un episodio incorrecto.");
+    }
+    items.push(item);
+  }
+
+  return items;
+}
+
+export function getImageUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  const params = new URLSearchParams({ url });
+  return `${apiBaseUrl}/api/image?${params.toString()}`;
 }

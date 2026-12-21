@@ -35,4 +35,4 @@ $env:VITE_ANIGPU_API = "http://127.0.0.1:3000"
 npm run tauri dev
 ```
 
-El primer paso de la migración comprueba la conexión al backend y muestra sus fuentes. Las pantallas, navegación y reproducción se añadirán incrementalmente.
+La pantalla principal muestra los episodios recientes de la fuente seleccionada. El backend sirve las imágenes a través de `/api/image`; la navegación a catálogo y la reproducción se migrarán incrementalmente.
