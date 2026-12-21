@@ -44,6 +44,24 @@ function isLatestItem(value: unknown): value is LatestItem {
   );
 }
 
+function getDataArray(
+  body: Record<string, unknown>,
+  errorMessage: string,
+): unknown[] {
+  const data = body.data;
+  const items: unknown[] | null = Array.isArray(data)
+    ? data
+    : isRecord(data) && Array.isArray(data.data)
+      ? data.data
+      : null;
+
+  if (!items) {
+    throw new Error(errorMessage);
+  }
+
+  return items;
+}
+
 async function getJson(path: string): Promise<Record<string, unknown>> {
   let response: Response;
   try {
@@ -78,13 +96,11 @@ async function getJson(path: string): Promise<Record<string, unknown>> {
 
 export async function getSources(): Promise<Source[]> {
   const body = await getJson("/api/sources");
-  const data = body.data;
-  if (!Array.isArray(data)) {
-    throw new Error("Respuesta inválida: el servidor no devolvió fuentes.");
-  }
-
   const sources: Source[] = [];
-  for (const source of data) {
+  for (const source of getDataArray(
+    body,
+    "Respuesta inválida: el servidor no devolvió fuentes.",
+  )) {
     if (!isSource(source)) {
       throw new Error("Respuesta inválida: el servidor devolvió una fuente incorrecta.");
     }
@@ -97,13 +113,11 @@ export async function getSources(): Promise<Source[]> {
 export async function getLatest(source: string): Promise<LatestItem[]> {
   const params = new URLSearchParams({ source });
   const body = await getJson(`/api/latest?${params.toString()}`);
-  const data = body.data;
-  if (!Array.isArray(data)) {
-    throw new Error("Respuesta inválida: el servidor no devolvió episodios.");
-  }
-
   const items: LatestItem[] = [];
-  for (const item of data) {
+  for (const item of getDataArray(
+    body,
+    "Respuesta inválida: el servidor no devolvió episodios.",
+  )) {
     if (!isLatestItem(item)) {
       throw new Error("Respuesta inválida: el servidor devolvió un episodio incorrecto.");
     }
