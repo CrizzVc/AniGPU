@@ -259,9 +259,18 @@ impl Source for AnimeAv1 {
 
         let mut final_cover = cover;
         let mut final_backdrop = backdrop;
-        if let Ok((tmdb_poster, tmdb_backdrop)) = Tmdb::find_anime_images(&title).await {
-            if let Some(p) = tmdb_poster { final_cover = Some(p); }
-            if let Some(b) = tmdb_backdrop { final_backdrop = Some(b); }
+        match Tmdb::find_anime_images(&title).await {
+            Ok((tmdb_poster, tmdb_backdrop)) => {
+                if let Some(p) = tmdb_poster {
+                    final_cover = Some(p);
+                }
+                if let Some(b) = tmdb_backdrop {
+                    final_backdrop = Some(b);
+                }
+            }
+            Err(error) => {
+                tracing::warn!("No se pudieron cargar imágenes TMDB para {title}: {error}");
+            }
         }
 
         Ok(AnimeDetails {

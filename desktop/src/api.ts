@@ -16,6 +16,11 @@ export interface LatestItem {
   animeUrl?: string;
 }
 
+export interface TmdbImages {
+  poster?: string;
+  backdrop?: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -125,6 +130,22 @@ export async function getLatest(source: string): Promise<LatestItem[]> {
   }
 
   return items;
+}
+
+export async function getTmdbImages(title: string): Promise<TmdbImages> {
+  const params = new URLSearchParams({ title });
+  const body = await getJson(`/api/tmdb-images?${params.toString()}`);
+  const isImagePath = (value: unknown) =>
+    value === undefined || value === null || typeof value === "string";
+
+  if (!isImagePath(body.poster) || !isImagePath(body.backdrop)) {
+    throw new Error("Respuesta inválida: TMDB devolvió rutas de imagen incorrectas.");
+  }
+
+  return {
+    poster: typeof body.poster === "string" ? body.poster : undefined,
+    backdrop: typeof body.backdrop === "string" ? body.backdrop : undefined,
+  };
 }
 
 export function getImageUrl(url: string | undefined): string | undefined {

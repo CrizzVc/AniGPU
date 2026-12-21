@@ -150,8 +150,10 @@ a {
   inset: 0;
   display: grid;
   place-items: center;
-  background: #efefef;
-  color: #262626;
+  background:
+    radial-gradient(ellipse at 70% 22%, #461313 0, transparent 56%),
+    #101010;
+  color: rgb(255 255 255 / 45%);
   font-size: 13px;
   font-weight: 700;
 }
@@ -159,8 +161,25 @@ a {
 .hero-toolbar {
   position: absolute;
   z-index: 2;
+  display: flex;
   top: 22px;
   right: 24px;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tmdb-error {
+  max-width: 260px;
+  margin: 0;
+  padding: 8px 11px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 6px;
+  background: rgb(12 12 12 / 78%);
+  color: #ffd2a8;
+  font-size: 11px;
+  line-height: 1.4;
+  backdrop-filter: blur(12px);
 }
 
 .source-picker select {
@@ -393,7 +412,8 @@ a {
   inset: 0;
   display: grid;
   place-items: center;
-  color: #727272;
+  color: #a0a0a0;
+  background: #171717;
   font-size: 10px;
 }
 

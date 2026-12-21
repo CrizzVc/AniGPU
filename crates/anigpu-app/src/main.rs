@@ -408,7 +408,13 @@ impl AniGpuApp {
     }
 
     async fn fetch_tmdb_backdrop(title: &str) -> Option<String> {
-        let api_key = "647aef6fffac587fb62b2057cf9347aa";
+        let api_key = match std::env::var("TMDB_API_KEY") {
+            Ok(api_key) if !api_key.trim().is_empty() => api_key,
+            _ => {
+                tracing::warn!("TMDB_API_KEY no está configurada; se omiten los fondos de TMDB");
+                return None;
+            }
+        };
 
         // Lista de candidatos de búsqueda en orden de especificidad
         let mut candidates = Vec::new();
@@ -499,26 +505,22 @@ impl AniGpuApp {
                     if let Ok(resp) = reqwest::get(&url).await {
                         if let Ok(json) = resp.json::<serde_json::Value>().await {
                             if let Some(results) = json["results"].as_array() {
-                                // 1ra pasada: Prioridad estricta a series de TV / Anime
+                                // Only accept animated TV series; never use live-action results.
                                 for res in results {
                                     let media_type = res["media_type"].as_str().unwrap_or("tv");
-                                    if media_type == "tv" {
+                                    let is_animation = res["genre_ids"]
+                                        .as_array()
+                                        .map(|genres| {
+                                            genres.iter().any(|genre| genre.as_u64() == Some(16))
+                                        })
+                                        .unwrap_or(false);
+                                    if media_type == "tv" && is_animation {
                                         if let Some(path) = res["backdrop_path"].as_str() {
                                             return Some(format!(
                                                 "https://image.tmdb.org/t/p/original{}",
                                                 path
                                             ));
                                         }
-                                    }
-                                }
-
-                                // 2da pasada: Si no hubo serie, aceptar película si tiene fondo
-                                for res in results {
-                                    if let Some(path) = res["backdrop_path"].as_str() {
-                                        return Some(format!(
-                                            "https://image.tmdb.org/t/p/original{}",
-                                            path
-                                        ));
                                     }
                                 }
                             }
@@ -568,27 +570,29 @@ impl AniGpuApp {
                                         {
                                             if let Some(t_results) = t_json["results"].as_array() {
                                                 for res in t_results {
-                                                    if let Some(path) =
-                                                        res["backdrop_path"].as_str()
-                                                    {
-                                                        return Some(format!(
-                                                            "https://image.tmdb.org/t/p/original{}",
-                                                            path
-                                                        ));
+                                                    let is_animation = res["genre_ids"]
+                                                        .as_array()
+                                                        .map(|genres| {
+                                                            genres.iter().any(|genre| {
+                                                                genre.as_u64() == Some(16)
+                                                            })
+                                                        })
+                                                        .unwrap_or(false);
+                                                    if is_animation {
+                                                        if let Some(path) =
+                                                            res["backdrop_path"].as_str()
+                                                        {
+                                                            return Some(format!(
+                                                                "https://image.tmdb.org/t/p/original{}",
+                                                                path
+                                                            ));
+                                                        }
                                                     }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
-
-                            // Si TMDB aún no tiene backdrop, usar el coverImage oficial de Kitsu (alta resolución)
-                            if let Some(cover_url) = attrs["coverImage"]["original"]
-                                .as_str()
-                                .or_else(|| attrs["coverImage"]["large"].as_str())
-                            {
-                                return Some(cover_url.to_string());
                             }
                         }
                     }

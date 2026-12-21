@@ -3,8 +3,10 @@ import {
   getImageUrl,
   getLatest,
   getSources,
+  getTmdbImages,
   type LatestItem,
   type Source,
+  type TmdbImages,
 } from "./api";
 
 type ConnectionState = "loading" | "connected" | "error";
@@ -13,12 +15,20 @@ export default function App() {
   const [sources, setSources] = useState<Source[]>([]);
   const [selectedSource, setSelectedSource] = useState("");
   const [items, setItems] = useState<LatestItem[]>([]);
+  const [tmdbImages, setTmdbImages] = useState<Record<string, TmdbImages>>({});
+  const [tmdbError, setTmdbError] = useState("");
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [state, setState] = useState<ConnectionState>("loading");
   const [error, setError] = useState("");
   const latestTrack = useRef<HTMLDivElement>(null);
   const featuredItems = getRecentAnimes(items);
   const featured = featuredItems[featuredIndex];
+  const featuredRequestKey = featuredItems.map(animeKey).join("|");
+  const featuredImage = featured ? tmdbImages[animeKey(featured)] : undefined;
+  const heroImage =
+    featuredImage?.backdrop ||
+    featuredImage?.poster ||
+    getImageUrl(featured?.cover || featured?.image);
 
   async function loadHome(sourceId?: string) {
     setState("loading");
@@ -60,6 +70,57 @@ export default function App() {
 
     return () => window.clearInterval(timer);
   }, [featuredItems.length, state]);
+
+  useEffect(() => {
+    if (state !== "connected" || featuredItems.length === 0) return;
+
+    let active = true;
+    setTmdbImages({});
+    setTmdbError("");
+
+    async function loadTmdbImages() {
+      const results = await Promise.all(
+        featuredItems.map(async (item) => {
+          try {
+            return {
+              ok: true as const,
+              key: animeKey(item),
+              images: await getTmdbImages(item.title),
+            };
+          } catch (reason) {
+            return {
+              ok: false as const,
+              key: animeKey(item),
+              error:
+                reason instanceof Error
+                  ? reason.message
+                  : "Error desconocido al buscar imágenes en TMDB.",
+            };
+          }
+        }),
+      );
+
+      if (!active) return;
+
+      const nextImages: Record<string, TmdbImages> = {};
+      let firstError: string | undefined;
+      for (const result of results) {
+        if (result.ok) {
+          nextImages[result.key] = result.images;
+        } else {
+          if (firstError === undefined) firstError = result.error;
+        }
+      }
+
+      setTmdbImages(nextImages);
+      setTmdbError(firstError ?? "");
+    }
+
+    void loadTmdbImages();
+    return () => {
+      active = false;
+    };
+  }, [featuredRequestKey, selectedSource, state]);
 
   function scrollLatest(direction: number) {
     const track = latestTrack.current;
@@ -104,14 +165,15 @@ export default function App() {
 
       <div className="main-content">
         <section className="hero" aria-label="Anime destacado">
-          {featured && (featured.cover || featured.image) && (
+          {heroImage && (
             <img
-              key={featured.url}
+              key={heroImage}
               className="hero-background"
-              src={getImageUrl(featured.cover || featured.image)}
+              src={heroImage}
               alt=""
             />
           )}
+          {!heroImage && <div className="hero-placeholder">TMDB</div>}
           <div className="hero-scrim" />
 
           <div className="hero-toolbar">
@@ -130,6 +192,11 @@ export default function App() {
                 ))}
               </select>
             </label>
+            {tmdbError && (
+              <p className="tmdb-error" role="status">
+                {tmdbError}
+              </p>
+            )}
           </div>
 
           <div className="hero-copy">
@@ -213,29 +280,24 @@ export default function App() {
           </div>
 
           <div className="latest-track" ref={latestTrack}>
-            {items.map((item, index) => (
-              <article
-                className="episode-card"
-                key={`${item.url}-${index}`}
-              >
-                <span className="episode-image">
-                  <span className="image-placeholder" aria-hidden="true">
-                    FOTO
+            {items.map((item, index) => {
+              const image = getImageUrl(item.cover || item.image);
+              return (
+                <article className="episode-card" key={`${item.url}-${index}`}>
+                  <span className="episode-image">
+                    {image ? (
+                      <img alt="" loading="lazy" src={image} />
+                    ) : (
+                      <span className="image-placeholder">FOTO</span>
+                    )}
                   </span>
-                  {(item.cover || item.image) && (
-                    <img
-                      alt=""
-                      loading="lazy"
-                      src={getImageUrl(item.cover || item.image)}
-                    />
-                  )}
-                </span>
-                <span className="episode-caption">
-                  <strong>{item.title}</strong>
-                  <span>{episodeLabel(item.episode)}</span>
-                </span>
-              </article>
-            ))}
+                  <span className="episode-caption">
+                    <strong>{item.title}</strong>
+                    <span>{episodeLabel(item.episode)}</span>
+                  </span>
+                </article>
+              );
+            })}
           </div>
         </section>
       </div>
@@ -257,6 +319,10 @@ function getRecentAnimes(items: LatestItem[]): LatestItem[] {
   }
 
   return recent;
+}
+
+function animeKey(item: LatestItem) {
+  return (item.animeUrl || item.title).trim().toLocaleLowerCase();
 }
 
 function episodeLabel(value?: string) {

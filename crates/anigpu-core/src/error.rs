@@ -20,6 +20,12 @@ pub enum Error {
 
     #[error("Extraction failed: {0}")]
     Extraction(String),
+
+    #[error("TMDB error: {0}")]
+    Tmdb(String),
+
+    #[error("Configuration error: {0}")]
+    Configuration(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

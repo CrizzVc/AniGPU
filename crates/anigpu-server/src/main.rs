@@ -33,6 +33,11 @@ struct BrowseQuery {
     page: Option<u32>,
 }
 
+#[derive(Deserialize)]
+struct TmdbImagesQuery {
+    title: String,
+}
+
 #[derive(Serialize)]
 struct ApiResponse<T> {
     success: bool,
@@ -53,6 +58,12 @@ struct DataWrapper<T> {
 #[derive(Serialize)]
 struct ServersWrapper<T> {
     servers: T,
+}
+
+#[derive(Serialize)]
+struct TmdbImages {
+    poster: Option<String>,
+    backdrop: Option<String>,
 }
 
 // Utility to get the source based on query parameter or header
@@ -138,6 +149,33 @@ async fn get_latest(
             data: DataWrapper { data },
         })),
         Err(e) => Err(internal_error(e, "Failed to fetch latest episodes.")),
+    }
+}
+
+async fn get_tmdb_images(
+    Query(query): Query<TmdbImagesQuery>,
+) -> std::result::Result<
+    Json<ApiResponse<TmdbImages>>,
+    (StatusCode, Json<ErrorResponse>),
+> {
+    match providers::tmdb::Tmdb::find_anime_images(&query.title).await {
+        Ok((poster, backdrop)) => Ok(Json(ApiResponse {
+            success: true,
+            data: TmdbImages { poster, backdrop },
+        })),
+        Err(error) => {
+            let status = match &error {
+                anigpu_core::Error::Configuration(_) => StatusCode::SERVICE_UNAVAILABLE,
+                _ => StatusCode::BAD_GATEWAY,
+            };
+            tracing::warn!("TMDB image lookup failed: {}", error);
+            Err((
+                status,
+                Json(ErrorResponse {
+                    error: error.to_string(),
+                }),
+            ))
+        }
     }
 }
 
@@ -233,6 +271,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/api/latest", get(get_latest))
+        .route("/api/tmdb-images", get(get_tmdb_images))
         .route("/api/anime-details", get(get_anime_details))
         .route("/api/servers", get(get_servers))
         .route("/api/search", get(search))
