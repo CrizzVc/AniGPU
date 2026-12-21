@@ -35,4 +35,4 @@ $env:VITE_ANIGPU_API = "http://127.0.0.1:3000"
 npm run tauri dev
 ```
 
-La pantalla principal muestra los episodios recientes de la fuente seleccionada. El backend sirve las imágenes a través de `/api/image`; la navegación a catálogo y la reproducción se migrarán incrementalmente.
+La pantalla principal rota el fondo entre los tres animes más recientes de la fuente seleccionada y muestra el carrusel de episodios. Las imágenes se sirven a través de `/api/image`; la navegación a catálogo y la reproducción se migrarán incrementalmente.

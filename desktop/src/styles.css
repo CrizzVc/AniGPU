@@ -1,7 +1,7 @@
 :root {
   font-family: "Segoe UI", sans-serif;
   color: #f5f5f5;
-  background: #202020;
+  background: #090909;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -18,62 +18,90 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #202020;
+  background: #090909;
 }
 
 button,
-select {
+select,
+a {
   font: inherit;
 }
 
-button {
+button,
+a {
   color: inherit;
 }
 
 .app-shell {
   display: flex;
   min-height: 100vh;
-  background: #202020;
+  background: #090909;
 }
 
 .sidebar {
   position: sticky;
+  z-index: 3;
   top: 0;
   display: flex;
-  width: 50px;
+  width: 58px;
   height: 100vh;
-  flex: 0 0 50px;
+  flex: 0 0 58px;
   align-items: center;
   flex-direction: column;
-  gap: 30px;
-  padding-top: 16px;
-  background: #181818;
+  padding: 26px 0 20px;
+  background: rgb(10 10 10 / 92%);
 }
 
-.sidebar-logo,
-.sidebar-current {
+.sidebar-avatar {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   flex: 0 0 auto;
   place-items: center;
-}
-
-.sidebar-logo {
-  border-radius: 8px;
-  background: #292929;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 50%;
+  background: #343434;
   color: #fff;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
 }
 
-.sidebar-current {
-  color: #fff;
+.sidebar-nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
 }
 
-.sidebar-current svg {
-  width: 19px;
+.sidebar-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  color: #a2a2a2;
+}
+
+.sidebar-icon.active {
+  background: #f4f4f4;
+  color: #111;
+}
+
+.sidebar-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.sidebar-icon.active svg path {
   fill: currentColor;
+  stroke: currentColor;
 }
 
 .main-content {
@@ -81,96 +109,48 @@ button {
   min-height: 100vh;
   flex: 1;
   overflow: hidden auto;
-  background: #202020;
+  background: #090909;
 }
 
 .hero {
   position: relative;
-  display: grid;
-  height: min(62vh, 470px);
-  min-height: 350px;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-}
-
-.hero-copy {
-  z-index: 1;
-  display: flex;
-  min-width: 0;
-  align-items: flex-end;
-  padding: 48px clamp(28px, 5vw, 60px) 92px;
-}
-
-.featured-info h1,
-.hero-error h1 {
-  max-width: 520px;
-  margin: 0 0 16px;
-  font-size: clamp(24px, 2.2vw, 32px);
-  font-weight: 750;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.featured-info p,
-.hero-status {
-  margin: 0;
-  padding-left: 6px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.hero-status {
-  padding: 0;
-  color: #c9c9c9;
-  font-weight: 400;
-}
-
-.hero-error {
-  max-width: 460px;
-}
-
-.hero-error p {
-  margin: 0 0 18px;
-  color: #d3aaaa;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.retry-button {
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid #707070;
-  border-radius: 3px;
-  background: #303030;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.retry-button:hover {
-  background: #414141;
-}
-
-.hero-art {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
+  isolation: isolate;
+  height: min(78vh, 700px);
+  min-height: 520px;
   overflow: hidden;
-  background: #efefef;
+  background:
+    radial-gradient(ellipse at 70% 22%, #461313 0, transparent 56%),
+    #101010;
 }
 
-.hero-art img,
-.episode-image img {
+.hero-background {
   position: absolute;
+  z-index: -2;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
+  animation: backdrop-enter 500ms ease both;
 }
 
-.image-placeholder {
+.hero-scrim {
   position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(8 8 8 / 92%) 0%, rgb(8 8 8 / 76%) 29%, rgb(8 8 8 / 20%) 68%, rgb(8 8 8 / 8%) 100%),
+    linear-gradient(0deg, #090909 0%, rgb(9 9 9 / 72%) 9%, transparent 42%),
+    linear-gradient(180deg, rgb(0 0 0 / 24%) 0%, transparent 28%);
+}
+
+.hero-placeholder {
+  position: absolute;
+  z-index: -2;
   inset: 0;
   display: grid;
   place-items: center;
+  background: #efefef;
   color: #262626;
   font-size: 13px;
   font-weight: 700;
@@ -179,22 +159,22 @@ button {
 .hero-toolbar {
   position: absolute;
   z-index: 2;
-  top: 14px;
-  left: clamp(28px, 5vw, 60px);
+  top: 22px;
+  right: 24px;
 }
 
 .source-picker select {
   max-width: 190px;
-  min-height: 30px;
-  padding: 0 26px 0 10px;
-  border: 1px solid rgb(0 0 0 / 16%);
-  border-radius: 3px;
+  min-height: 32px;
+  padding: 0 28px 0 11px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 18px;
   appearance: none;
-  border-color: #3a3a3a;
-  background: #292929;
-  color: #d3d3d3;
+  background: rgb(24 24 24 / 78%);
+  color: #f1f1f1;
   cursor: pointer;
   font-size: 12px;
+  backdrop-filter: blur(12px);
 }
 
 .source-picker select:disabled {
@@ -202,22 +182,135 @@ button {
   opacity: 0.7;
 }
 
+.hero-copy {
+  position: absolute;
+  z-index: 1;
+  right: 30%;
+  bottom: 124px;
+  left: clamp(30px, 6vw, 82px);
+}
+
+.featured-info h1,
+.hero-error h1 {
+  max-width: 720px;
+  margin: 0 0 18px;
+  font-size: clamp(34px, 4.5vw, 62px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 22px rgb(0 0 0 / 35%);
+}
+
+.featured-info p,
+.hero-status {
+  margin: 0 0 22px;
+  color: rgb(255 255 255 / 88%);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hero-status {
+  margin: 0;
+  font-weight: 400;
+}
+
+.hero-error {
+  max-width: 520px;
+}
+
+.hero-error h1 {
+  font-size: clamp(30px, 4vw, 48px);
+}
+
+.hero-error p {
+  margin: 0 0 18px;
+  color: #f1b3b3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.retry-button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #f5f5f5;
+  color: #111;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.retry-button:hover {
+  background: #ddd;
+}
+
+.details-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: #f5f5f5;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.details-button:hover {
+  transform: translateY(-1px);
+  background: #ddd;
+}
+
+.hero-pagination {
+  position: absolute;
+  z-index: 2;
+  right: 26px;
+  bottom: 132px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-pagination button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 72%);
+  cursor: pointer;
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.hero-pagination button.active {
+  width: 22px;
+  background: #fff;
+}
+
 .latest-section {
-  padding: 28px 20px 18px clamp(24px, 3.5vw, 42px);
+  position: relative;
+  z-index: 1;
+  margin-top: -74px;
+  padding: 0 34px 32px;
 }
 
 .section-heading {
   display: flex;
-  min-height: 28px;
+  min-height: 30px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .section-heading h2 {
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 650;
 }
 
 .carousel-controls {
@@ -227,19 +320,19 @@ button {
 
 .carousel-controls button {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: rgb(255 255 255 / 9%);
   cursor: pointer;
   font-size: 22px;
   line-height: 1;
 }
 
 .carousel-controls button:hover:not(:disabled) {
-  color: #bdbdbd;
+  background: rgb(255 255 255 / 20%);
 }
 
 .carousel-controls button:disabled {
@@ -249,9 +342,9 @@ button {
 
 .latest-track {
   display: grid;
-  grid-auto-columns: calc((100% - 54px) / 4);
+  grid-auto-columns: minmax(210px, 24vw);
   grid-auto-flow: column;
-  gap: 18px;
+  gap: 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -265,20 +358,13 @@ button {
 
 .episode-card {
   position: relative;
-  height: clamp(145px, 24vh, 190px);
+  height: clamp(142px, 22vh, 180px);
   min-width: 0;
   overflow: hidden;
-  padding: 0;
-  border: 1px solid transparent;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 9px;
   background: #191919;
-  cursor: pointer;
   scroll-snap-align: start;
-  text-align: left;
-}
-
-.episode-card:hover,
-.episode-card.selected {
-  border-color: rgb(255 255 255 / 70%);
 }
 
 .episode-image {
@@ -289,7 +375,24 @@ button {
   background: #191919;
 }
 
+.episode-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 250ms ease;
+}
+
+.episode-card:hover .episode-image img {
+  transform: scale(1.04);
+}
+
 .episode-image .image-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   color: #727272;
   font-size: 10px;
 }
@@ -301,17 +404,9 @@ button {
   left: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 28px 11px 9px;
-  background: linear-gradient(transparent, rgb(0 0 0 / 82%));
-  opacity: 0;
-  transition: opacity 150ms ease;
-}
-
-.episode-card:hover .episode-caption,
-.episode-card:focus-visible .episode-caption,
-.episode-card.selected .episode-caption {
-  opacity: 1;
+  gap: 4px;
+  padding: 28px 11px 10px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 83%));
 }
 
 .episode-caption strong,
@@ -331,12 +426,13 @@ button {
   font-size: 11px;
 }
 
-.episode-card:focus-visible,
+.source-picker select:focus-visible,
 .carousel-controls button:focus-visible,
+.hero-pagination button:focus-visible,
 .retry-button:focus-visible,
-.source-picker select:focus-visible {
+.details-button:focus-visible {
   outline: 2px solid #fff;
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .visually-hidden {
@@ -349,54 +445,65 @@ button {
   clip-path: inset(50%);
 }
 
+@keyframes backdrop-enter {
+  from {
+    opacity: 0.4;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (max-width: 760px) {
   .sidebar {
-    width: 44px;
-    flex-basis: 44px;
+    width: 46px;
+    flex-basis: 46px;
+  }
+
+  .sidebar-avatar {
+    width: 27px;
+    height: 27px;
   }
 
   .hero {
-    height: 540px;
+    height: 680px;
     min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 52% 48%;
-  }
-
-  .hero-art {
-    grid-row: 1;
-    margin: 0 12px;
   }
 
   .hero-copy {
-    grid-row: 2;
-    padding: 28px 24px 40px;
-  }
-
-  .featured-info h1,
-  .hero-error h1 {
-    font-size: clamp(23px, 6vw, 30px);
-  }
-
-  .hero-toolbar {
-    top: 12px;
+    right: 18px;
+    bottom: 120px;
     left: 24px;
   }
 
+  .featured-info h1 {
+    font-size: clamp(34px, 8vw, 46px);
+  }
+
+  .hero-toolbar {
+    top: 18px;
+    right: 14px;
+  }
+
+  .hero-pagination {
+    right: 18px;
+    bottom: 78px;
+  }
+
   .latest-section {
-    padding: 12px 18px 26px;
+    margin-top: -65px;
+    padding: 0 18px 26px;
   }
 
   .latest-track {
-    grid-auto-columns: minmax(210px, 72vw);
+    grid-auto-columns: minmax(220px, 74vw);
     gap: 12px;
   }
 
   .episode-card {
-    height: 170px;
-  }
-
-  .episode-caption {
-    opacity: 1;
+    height: 160px;
   }
 }
 
@@ -406,5 +513,6 @@ button {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

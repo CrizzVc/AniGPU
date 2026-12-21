@@ -17,7 +17,8 @@ export default function App() {
   const [state, setState] = useState<ConnectionState>("loading");
   const [error, setError] = useState("");
   const latestTrack = useRef<HTMLDivElement>(null);
-  const featured = items[featuredIndex];
+  const featuredItems = getRecentAnimes(items);
+  const featured = featuredItems[featuredIndex];
 
   async function loadHome(sourceId?: string) {
     setState("loading");
@@ -50,6 +51,16 @@ export default function App() {
     void loadHome();
   }, []);
 
+  useEffect(() => {
+    if (state !== "connected" || featuredItems.length < 2) return;
+
+    const timer = window.setInterval(() => {
+      setFeaturedIndex((index) => (index + 1) % featuredItems.length);
+    }, 7000);
+
+    return () => window.clearInterval(timer);
+  }, [featuredItems.length, state]);
+
   function scrollLatest(direction: number) {
     const track = latestTrack.current;
     if (!track) return;
@@ -62,23 +73,65 @@ export default function App() {
   return (
     <main className="app-shell">
       <aside className="sidebar" aria-label="Navegación principal">
-        <div className="sidebar-logo" aria-label="AniGPU">
+        <div className="sidebar-avatar" aria-label="AniGPU">
           A
         </div>
-        <div
-          className="sidebar-current"
-          aria-label="Inicio"
-          aria-current="page"
-          title="Inicio"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.3v-6.2H9.3V21H4.5a1 1 0 0 1-1-1z" />
-          </svg>
-        </div>
+        <nav className="sidebar-nav" aria-label="Secciones">
+          <span className="sidebar-icon active" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.3v-6.2H9.3V21H4.5a1 1 0 0 1-1-1z" />
+            </svg>
+          </span>
+          <span className="sidebar-icon" aria-hidden="true" title="Buscar">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 4.3 4.3" />
+            </svg>
+          </span>
+          <span className="sidebar-icon" aria-hidden="true" title="Catálogo">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 4.5h14v15H5zM8 8h8M8 12h8M8 16h5" />
+            </svg>
+          </span>
+          <span className="sidebar-icon" aria-hidden="true" title="Ajustes">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z" />
+              <path d="m19.4 13.5 1.1.8-1.6 2.8-1.3-.5a7.8 7.8 0 0 1-1.4.8l-.2 1.4h-3.2l-.2-1.4a7.8 7.8 0 0 1-1.4-.8l-1.3.5-1.6-2.8 1.1-.8a7.4 7.4 0 0 1 0-1.6l-1.1-.8 1.6-2.8 1.3.5a7.8 7.8 0 0 1 1.4-.8l.2-1.4h3.2l.2 1.4a7.8 7.8 0 0 1 1.4.8l1.3-.5 1.6 2.8-1.1.8a7.4 7.4 0 0 1 0 1.6Z" />
+            </svg>
+          </span>
+        </nav>
       </aside>
 
       <div className="main-content">
         <section className="hero" aria-label="Anime destacado">
+          {featured && (featured.cover || featured.image) && (
+            <img
+              key={featured.url}
+              className="hero-background"
+              src={getImageUrl(featured.cover || featured.image)}
+              alt=""
+            />
+          )}
+          <div className="hero-scrim" />
+
+          <div className="hero-toolbar">
+            <label className="source-picker">
+              <span className="visually-hidden">Fuente de anime</span>
+              <select
+                aria-label="Fuente de anime"
+                disabled={state === "loading" || sources.length === 0}
+                onChange={(event) => void loadHome(event.target.value)}
+                value={selectedSource}
+              >
+                {sources.map((source) => (
+                  <option key={source.id} value={source.id}>
+                    {source.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
           <div className="hero-copy">
             {state === "loading" && (
               <p className="hero-status">Cargando episodios…</p>
@@ -102,6 +155,14 @@ export default function App() {
               <div className="featured-info">
                 <h1>{featured.title}</h1>
                 <p>{episodeLabel(featured.episode)}</p>
+                <a
+                  className="details-button"
+                  href={featured.animeUrl || featured.url}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Ver detalles
+                </a>
               </div>
             )}
 
@@ -112,39 +173,20 @@ export default function App() {
             )}
           </div>
 
-          <div
-            className="hero-art"
-            role={featured ? "img" : undefined}
-            aria-label={featured ? `Imagen de ${featured.title}` : undefined}
-          >
-            <span className="image-placeholder" aria-hidden="true">
-              FOTO
-            </span>
-            {featured && (featured.cover || featured.image) && (
-              <img
-                src={getImageUrl(featured.cover ?? featured.image)}
-                alt=""
-              />
-            )}
-          </div>
-
-          <div className="hero-toolbar">
-            <label className="source-picker">
-              <span className="visually-hidden">Fuente de anime</span>
-              <select
-                aria-label="Fuente de anime"
-                disabled={state === "loading" || sources.length === 0}
-                onChange={(event) => void loadHome(event.target.value)}
-                value={selectedSource}
-              >
-                {sources.map((source) => (
-                  <option key={source.id} value={source.id}>
-                    {source.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          {featuredItems.length > 1 && (
+            <div className="hero-pagination" aria-label="Animes destacados">
+              {featuredItems.map((item, index) => (
+                <button
+                  key={`${item.url}-${index}`}
+                  aria-label={`Mostrar ${item.title}`}
+                  aria-pressed={index === featuredIndex}
+                  className={index === featuredIndex ? "active" : ""}
+                  onClick={() => setFeaturedIndex(index)}
+                  type="button"
+                />
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="latest-section" aria-label="Últimos episodios">
@@ -172,12 +214,9 @@ export default function App() {
 
           <div className="latest-track" ref={latestTrack}>
             {items.map((item, index) => (
-              <button
-                aria-pressed={index === featuredIndex}
-                className={`episode-card${index === featuredIndex ? " selected" : ""}`}
+              <article
+                className="episode-card"
                 key={`${item.url}-${index}`}
-                onClick={() => setFeaturedIndex(index)}
-                type="button"
               >
                 <span className="episode-image">
                   <span className="image-placeholder" aria-hidden="true">
@@ -187,7 +226,7 @@ export default function App() {
                     <img
                       alt=""
                       loading="lazy"
-                      src={getImageUrl(item.cover ?? item.image)}
+                      src={getImageUrl(item.cover || item.image)}
                     />
                   )}
                 </span>
@@ -195,13 +234,29 @@ export default function App() {
                   <strong>{item.title}</strong>
                   <span>{episodeLabel(item.episode)}</span>
                 </span>
-              </button>
+              </article>
             ))}
           </div>
         </section>
       </div>
     </main>
   );
+}
+
+function getRecentAnimes(items: LatestItem[]): LatestItem[] {
+  const seen = new Set<string>();
+  const recent: LatestItem[] = [];
+
+  for (const item of items) {
+    const key = (item.animeUrl || item.title).trim().toLocaleLowerCase();
+    if (!key || seen.has(key)) continue;
+
+    seen.add(key);
+    recent.push(item);
+    if (recent.length === 3) break;
+  }
+
+  return recent;
 }
 
 function episodeLabel(value?: string) {
